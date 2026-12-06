@@ -570,9 +570,9 @@
   };
   const TOPIC_IDS = Object.keys(TOPICS);
   const LEVELS = [
-    { name: 'Starter', ages: 'ages 4–5', icon: '🐣', seconds: 24 },
-    { name: 'Explorer', ages: 'ages 5–6', icon: '🚀', seconds: 18 },
-    { name: 'Champion', ages: 'ages 7–8', icon: '🏆', seconds: 14 },
+    { name: 'Cadet', ages: 'ages 4–5', icon: '🐠', seconds: 24 },
+    { name: 'Explorer', ages: 'ages 5–6', icon: '🐬', seconds: 18 },
+    { name: 'Captain', ages: 'ages 7–8', icon: '⚓', seconds: 14 },
   ];
 
   const weighted = (entries) => {

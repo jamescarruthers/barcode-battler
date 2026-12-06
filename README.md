@@ -2,13 +2,14 @@
 
 A quickfire learning game for children aged 4 to 8, made for a big TV and a handheld barcode scanner.
 
-A question appears. Balloons float up, each with an answer and a QR code. The child aims the scanner at
-the right balloon and pulls the trigger. Hit the wrong balloon and it falls away, so aim counts as much
-as knowing the answer.
+Each round is a deep-sea rescue. A question appears and bubbles float up from the sea bed, each with an
+answer and a QR code. The child aims the scanner at the right bubble and pulls the trigger. The bubble
+pops and a sea creature swims free. Hit the wrong bubble and it sinks, so aim counts as much as knowing
+the answer. Each game is set in its own zone of the sea, from the sunlit shallows down to the midnight zone.
 
 ## Games
 
-| Game | Starter (4–5) | Explorer (5–6) | Champion (7–8) |
+| Game | Cadet (4–5) | Explorer (5–6) | Captain (7–8) |
 | --- | --- | --- | --- |
 | Numbers | count to 10, find a number | count to 15, one more and one less, number words, biggest and smallest | numbers to 100, tens and ones, counting in 2s, 5s and 10s |
 | Maths | adding with pictures | add and take away to 10, doubles, number bonds | to 20 and beyond, times tables, halves |
@@ -36,7 +37,7 @@ keyboard layout will still work.
 
 | Key | Does |
 | --- | --- |
-| 1–9 | choose a card or balloon without the scanner |
+| 1–9 | choose a card or bubble without the scanner |
 | F | full screen on or off |
 | M | sound and voice on or off |
 | T | timer: normal, fast or off |

@@ -26,15 +26,17 @@ body { font-family: var(--reading), var(--emoji); color: var(--ink); }
 #stage {
   position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px;
   transform-origin: center; overflow: hidden; user-select: none;
-  background: linear-gradient(#38b6ff, #a8e6ff 70%);
+  background: linear-gradient(#35d0e6, #0b84c9 60%, #0a4f9e);
+  --sand: #f3d98f;
 }
-#stage.theme-menu    { background: linear-gradient(#5b4bff, #b46bff 55%, #ff9ad5); }
-#stage.theme-numbers { background: linear-gradient(#1e9bff, #9be3ff 75%); }
-#stage.theme-maths   { background: linear-gradient(#1b1464, #5a2ea6 60%, #c94fd6); }
-#stage.theme-letters { background: linear-gradient(#0fa37f, #8de66b 80%); }
-#stage.theme-phonics { background: linear-gradient(#00a6c7, #0a5fb4 85%); }
-#stage.theme-reading { background: linear-gradient(#ff7a59, #ffc15e 65%, #ffe9a8); }
-#stage.theme-mix     { background: linear-gradient(120deg, #ff5f8f, #ffb347 35%, #45d483 65%, #3aa0ff); }
+/* One zone of the sea for each game: bright near the surface, dark far down. */
+#stage.theme-menu    { background: linear-gradient(#4fe0e8, #12a3d8 45%, #0b5fb0); }
+#stage.theme-numbers { background: linear-gradient(#7af0e6, #22b8e0 50%, #0f7fcc); }
+#stage.theme-maths   { background: linear-gradient(#39d6c8, #129fb8 55%, #0d6a9c); --sand: #ffd3a8; }
+#stage.theme-letters { background: linear-gradient(#5fe0a8, #159d8a 55%, #0b5d6e); --sand: #d9cf8a; }
+#stage.theme-phonics { background: linear-gradient(#2a8fd6, #1b4fa8 55%, #1a2a78); --sand: #b9b6c9; }
+#stage.theme-reading { background: linear-gradient(#27358f, #1a1a5e 55%, #100b3a); --sand: #8c88b8; }
+#stage.theme-mix     { background: linear-gradient(#52e6d9, #1c9be0 40%, #2a4fb8 75%, #23246e); }
 #stage.shake { animation: shake 0.35s; }
 @keyframes shake {
   20% { margin-left: -14px; } 40% { margin-left: 12px; } 60% { margin-left: -8px; } 80% { margin-left: 5px; }
@@ -43,12 +45,34 @@ body { font-family: var(--reading), var(--emoji); color: var(--ink); }
 #sky, #screen, #fx { position: absolute; inset: 0; }
 #fx { pointer-events: none; }
 #sky { pointer-events: none; overflow: hidden; }
-.drift { position: absolute; left: -200px; opacity: 0.55; animation: drift linear infinite; font-family: var(--emoji); }
-@keyframes drift { to { transform: translateX(2300px); } }
-.ground {
-  position: absolute; left: -10%; right: -10%; bottom: -150px; height: 300px; border-radius: 50%;
-  background: rgba(255, 255, 255, 0.22);
+.rays {
+  position: absolute; inset: -20% -10% 0; opacity: 0.5; transform-origin: 30% 0; animation: rays 9s ease-in-out infinite alternate;
+  background: repeating-linear-gradient(105deg, transparent 0 140px, rgba(255, 255, 255, 0.13) 180px 260px, transparent 300px 420px);
+  -webkit-mask-image: linear-gradient(#000, transparent 75%); mask-image: linear-gradient(#000, transparent 75%);
 }
+@keyframes rays { from { transform: skewX(-5deg); } to { transform: skewX(5deg); } }
+.drift { position: absolute; left: -200px; opacity: 0.7; animation: drift linear infinite; font-family: var(--emoji); }
+.drift.back { animation-direction: reverse; }
+.drift i { display: inline-block; font-style: normal; animation: swim 1.6s ease-in-out infinite alternate; }
+.drift i.flip { animation-name: swim-flip; }
+@keyframes drift { to { transform: translateX(2300px); } }
+@keyframes swim { from { transform: translateY(-8px) rotate(-4deg); } to { transform: translateY(8px) rotate(4deg); } }
+@keyframes swim-flip { from { transform: scaleX(-1) translateY(-8px) rotate(-4deg); } to { transform: scaleX(-1) translateY(8px) rotate(4deg); } }
+.bubble {
+  position: absolute; bottom: -60px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.6);
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.08) 60%);
+  animation: float-up linear infinite;
+}
+@keyframes float-up { 50% { margin-left: 30px; } to { transform: translateY(-1200px); margin-left: 0; } }
+.ground {
+  position: absolute; left: -10%; right: -10%; bottom: -190px; height: 300px; border-radius: 50%;
+  background: var(--sand); box-shadow: inset 0 18px 0 rgba(255, 255, 255, 0.35);
+}
+.weed {
+  position: absolute; bottom: 44px; font-family: var(--emoji); transform-origin: 50% 100%;
+  animation: weed 4s ease-in-out infinite alternate;
+}
+@keyframes weed { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
 
 /* ---------- QR tile: plain white with room to spare, so the scanner locks on fast ---------- */
 .tile { display: block; background: #fff; border-radius: 16px; padding: 10px; line-height: 0; }
@@ -91,8 +115,9 @@ body { font-family: var(--reading), var(--emoji); color: var(--ink); }
 .row.four .card.tall { width: 420px; }
 
 .help {
-  position: absolute; left: 0; right: 0; bottom: 14px; margin: 0; text-align: center;
-  font: 400 24px var(--reading); color: rgba(255, 255, 255, 0.92);
+  position: absolute; left: 50%; bottom: 12px; margin: 0; transform: translateX(-50%); white-space: nowrap;
+  padding: 6px 28px; border-radius: 24px; background: rgba(16, 24, 80, 0.72);
+  font: 400 24px var(--reading); color: #fff;
 }
 .help b { font-weight: 700; }
 
@@ -120,17 +145,27 @@ body { font-family: var(--reading), var(--emoji); color: var(--ink); }
 .stars { display: inline-block; font-size: 52px; margin-left: 30px; font-variant-numeric: tabular-nums; }
 .stars.bump { animation: bump 0.5s; }
 @keyframes bump { 40% { transform: scale(1.5); } }
-.dots { display: flex; gap: 14px; }
-.dot { width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, 0.35); border: 4px solid rgba(255, 255, 255, 0.7); }
-.dot.now { background: #fff; transform: scale(1.25); }
-.dot.good { background: var(--good); border-color: #fff; }
-.dot.ok { background: var(--warn); border-color: #fff; }
-.dot.missed { background: rgba(27, 31, 75, 0.45); }
+/* One porthole for each creature that needs rescuing. */
+.dots { display: flex; gap: 10px; }
+.dot {
+  width: 58px; height: 58px; border-radius: 50%; background: rgba(255, 255, 255, 0.25); border: 5px solid rgba(255, 255, 255, 0.75);
+  font: 36px/48px var(--emoji); text-align: center; text-shadow: none;
+}
+.dot.now { background: rgba(255, 255, 255, 0.85); transform: scale(1.15); border-color: var(--sun); }
+.dot.good { background: #d9fff0; border-color: var(--good); }
+.dot.ok { background: #fff3d1; border-color: var(--warn); }
+.dot.missed { background: rgba(27, 31, 75, 0.45); border-color: rgba(255, 255, 255, 0.4); }
+.rescued {
+  position: absolute; margin: -90px 0 0 -90px; width: 180px; height: 180px; font: 150px/180px var(--emoji); text-align: center;
+  pointer-events: none; animation: freed 0.7s ease-out both; transition: transform 0.9s cubic-bezier(0.5, 0, 0.3, 1);
+}
+@keyframes freed { from { scale: 0.2; rotate: -30deg; } 60% { scale: 1.25; rotate: 10deg; } to { scale: 1; rotate: 0deg; } }
+.saved { font-size: 56px; letter-spacing: 4px; }
 
 .prompt {
-  position: absolute; left: 70px; right: 70px; top: 98px; height: 306px; padding: 10px 40px 14px;
+  position: absolute; left: 70px; right: 70px; top: 98px; height: 306px; padding: 2px 30px 6px;
   background: var(--paper); border-radius: 46px; display: flex; flex-direction: column; align-items: center;
-  box-shadow: 0 12px 0 rgba(27, 31, 75, 0.25);
+  border: 10px solid var(--sun); box-shadow: 0 12px 0 rgba(27, 31, 75, 0.25);
 }
 .prompt-text { font: 600 46px/1.2 var(--display), var(--emoji); color: #5560a8; flex: none; }
 .prompt-text.good { color: var(--good); font-size: 52px; }
@@ -159,16 +194,25 @@ body { font-family: var(--reading), var(--emoji); color: var(--ink); }
 .balloon {
   position: relative; width: 400px; height: 500px; background: var(--c);
   border-radius: 50% 50% 48% 48% / 42% 42% 58% 58%;
-  box-shadow: inset -26px -34px 0 rgba(0, 0, 0, 0.13), inset 22px 26px 0 rgba(255, 255, 255, 0.22), 0 14px 26px rgba(27, 31, 75, 0.28);
+  /* A big glossy bubble: bright rim, a glint top left, colour showing through. */
+  border: 7px solid rgba(255, 255, 255, 0.75);
+  box-shadow: inset -22px -30px 40px rgba(0, 20, 80, 0.22), inset 20px 24px 40px rgba(255, 255, 255, 0.35), 0 0 34px rgba(255, 255, 255, 0.35);
   display: flex; flex-direction: column; align-items: center;
 }
-.balloon::after {
-  content: ""; position: absolute; left: 50%; bottom: -22px; margin-left: -22px;
-  border: 22px solid transparent; border-bottom-color: var(--c); border-top-width: 0;
+.balloon::before {
+  content: ""; position: absolute; left: 44px; top: 54px; width: 70px; height: 38px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75); transform: rotate(-38deg);
 }
-.string { width: 5px; height: 90px; margin: 20px auto 0; background: rgba(255, 255, 255, 0.85); border-radius: 3px; }
+/* A trail of small bubbles below each big one. */
+.string {
+  width: 80px; height: 96px; margin: 8px auto 0;
+  background:
+    radial-gradient(circle at 40px 20px, rgba(255, 255, 255, 0.75) 0 14px, transparent 15px),
+    radial-gradient(circle at 22px 54px, rgba(255, 255, 255, 0.65) 0 10px, transparent 11px),
+    radial-gradient(circle at 48px 82px, rgba(255, 255, 255, 0.55) 0 7px, transparent 8px);
+}
 .label {
-  height: 176px; margin-top: 30px; display: flex; align-items: center; justify-content: center; white-space: nowrap;
+  height: 176px; margin-top: 23px; display: flex; align-items: center; justify-content: center; white-space: nowrap;
   font-weight: 700; color: #fff; line-height: 1; letter-spacing: 2px;
   -webkit-text-stroke: 12px var(--ink); paint-order: stroke fill;
 }
@@ -191,5 +235,5 @@ body { font-family: var(--reading), var(--emoji); color: var(--ink); }
 #toast.show { transform: translate(-50%, 0); }
 
 @media (prefers-reduced-motion: reduce) {
-  .logo, .bob, .drift, #stage.shake { animation: none; }
+  .logo, .bob, .drift, .drift i, .bubble, .weed, .rays, #stage.shake { animation: none; }
 }

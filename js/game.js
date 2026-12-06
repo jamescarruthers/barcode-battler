@@ -1,4 +1,5 @@
-/* Zap It! — screens, scanner input and the round loop. */
+/* Zap It! — screens, scanner input and the round loop.
+ * Each round is a deep-sea rescue: every right answer pops a bubble and frees a sea creature. */
 (function () {
   'use strict';
 
@@ -14,7 +15,8 @@
   const TIMER_MODES = ['normal', 'fast', 'off'];
   const TIMER_FACTOR = { normal: 1, fast: 0.65, off: 1 };
   const COLOURS = ['#ff4f8b', '#ff8a3d', '#8f5bff', '#19b866', '#1e9bff', '#f5443b', '#00b3a4'];
-  const PRAISE = ['Yes!', 'Brilliant!', 'Super!', 'Great zap!', 'Well done!', 'Fantastic!', 'You got it!'];
+  const PRAISE = ['Yes!', 'Brilliant!', 'Super!', 'Great zap!', 'Well done!', 'Fantastic!', 'You got it!', 'Creature rescued!'];
+  const CREATURES = ['🐢', '🐙', '🐠', '🐡', '🦀', '🐬', '🐳', '🦈', '🦑', '🐟', '🦐', '🐧', '🐋', '🐚'];
 
   const stage = document.getElementById('stage');
   const screen = document.getElementById('screen');
@@ -83,9 +85,9 @@
   }
   function drawFx() {
     fx.clearRect(0, 0, W, H);
-    bits = bits.filter((b) => b.life > 0 && b.y < H + 40);
+    bits = bits.filter((b) => b.life > 0 && b.y < H + 40 && b.y > -40);
     for (const b of bits) {
-      b.x += b.vx; b.y += b.vy; b.vy += 0.55; b.vx *= 0.985; b.rot += b.spin; b.life--;
+      b.x += b.vx; b.y += b.vy; b.vy += b.star ? 0.45 : -0.12; b.vx *= 0.97; b.vy *= b.star ? 1 : 0.97; b.rot += b.spin; b.life--;
       fx.save();
       fx.translate(b.x, b.y);
       fx.rotate(b.rot);
@@ -99,7 +101,13 @@
         }
         fx.fill();
       } else {
-        fx.fillRect(-b.r / 2, -b.r / 3, b.r, b.r / 1.5);
+        fx.globalAlpha *= 0.55;
+        fx.beginPath();
+        fx.arc(0, 0, b.r * 0.8, 0, Math.PI * 2);
+        fx.fill();
+        fx.lineWidth = 3;
+        fx.strokeStyle = '#ffffff';
+        fx.stroke();
       }
       fx.restore();
     }
@@ -108,24 +116,39 @@
   }
 
   // ---------- scenery ----------
+  // Each game is a zone of the sea, with its own swimmers.
   const SCENES = {
-    menu: ['☁️', '☁️', '🎈', '☁️', '⭐', '🎈'],
-    numbers: ['☁️', '☁️', '☁️', '🐦', '☁️', '🎈'],
-    maths: ['⭐', '✨', '🚀', '⭐', '✨', '🌙'],
-    letters: ['🦋', '🍃', '🐝', '🍃', '🦋', '🌼'],
-    phonics: ['🐠', '🐚', '🐟', '🐙', '🐡', '🐠'],
-    reading: ['☁️', '🕊️', '☁️', '✨', '☁️', '🎈'],
-    mix: ['🎈', '⭐', '☁️', '🎈', '✨', '☁️'],
+    menu: ['🐠', '🐢', '🐟', '🐙', '🐬', '🐡'],
+    numbers: ['🐟', '🐠', '🐬', '🐟', '🐢', '🐠'],       // sunlight zone
+    maths: ['🐠', '🐡', '🦀', '🐠', '🦐', '🐡'],         // coral reef
+    letters: ['🐢', '🐟', '🐧', '🐟', '🐢', '🐠'],       // kelp forest
+    phonics: ['🦑', '🐙', '🐟', '🦈', '🐙', '🐟'],       // twilight zone
+    reading: ['🐋', '🦑', '🐳', '🐙', '🐋', '🦈'],       // midnight zone
+    mix: ['🐬', '🐳', '🐢', '🦈', '🐠', '🐙'],           // open ocean
   };
+  const SEABED = ['🌿', '🐚', '🌱', '🌿', '🦀', '🌿', '🌱', '🐚', '🌿'];
   let sceneNow = '';
   function setScene(name) {
     if (name === sceneNow) return;
     sceneNow = name;
     stage.className = 'theme-' + name;
-    sky.innerHTML = SCENES[name].map((e, i) =>
-      '<span class="drift" style="top:' + (30 + i * 150 + rnd(-30, 30)) + 'px;font-size:' + rnd(70, 130).toFixed(0)
-      + 'px;animation-duration:' + rnd(45, 90).toFixed(0) + 's;animation-delay:-' + rnd(0, 80).toFixed(0) + 's">' + e + '</span>').join('')
-      + '<div class="ground"></div>';
+    let html = '<div class="rays"></div>';
+    // Fish emoji face left, so the ones that swim right are flipped.
+    html += SCENES[name].map((e, i) => {
+      const right = i % 2 === 0;
+      return '<span class="drift' + (right ? '' : ' back') + '" style="top:' + (40 + i * 150 + rnd(-30, 30)).toFixed(0) + 'px;font-size:'
+        + rnd(70, 130).toFixed(0) + 'px;animation-duration:' + rnd(40, 80).toFixed(0) + 's;animation-delay:-' + rnd(0, 80).toFixed(0)
+        + 's"><i' + (right ? ' class="flip"' : '') + '>' + e + '</i></span>';
+    }).join('');
+    for (let i = 0; i < 16; i++) {
+      const size = rnd(14, 46).toFixed(0);
+      html += '<span class="bubble" style="left:' + rnd(20, W - 60).toFixed(0) + 'px;width:' + size + 'px;height:' + size
+        + 'px;animation-duration:' + rnd(9, 20).toFixed(1) + 's;animation-delay:-' + rnd(0, 20).toFixed(1) + 's"></span>';
+    }
+    html += '<div class="ground"></div>' + SEABED.map((e, i) =>
+      '<span class="weed" style="left:' + (40 + i * 225 + rnd(-40, 40)).toFixed(0) + 'px;font-size:' + rnd(80, 150).toFixed(0)
+      + 'px;animation-delay:-' + rnd(0, 4).toFixed(1) + 's">' + e + '</span>').join('');
+    sky.innerHTML = html;
   }
 
   function toast(msg) {
@@ -244,8 +267,8 @@
       name: id === 'mix' ? 'Mix it up' : Q.TOPICS[id].name,
       run: () => { sfx.select(); showLevels(id); },
     }));
-    show('<div class="menu"><h1 class="logo"><span>⚡</span>Zap It!<span>⚡</span></h1>'
-      + '<p class="strap">Zap a game to play</p>'
+    show('<div class="menu"><h1 class="logo"><span>🐙</span>Zap It!<span>🐠</span></h1>'
+      + '<p class="strap">Deep sea rescue! Zap a mission</p>'
       + '<div class="grid">' + acts.map((a, i) => card(i, a)).join('') + '</div>' + helpLine() + '</div>', acts);
   }
 
@@ -262,7 +285,7 @@
     });
     acts.push({ code: Q.codeFor('back'), colour: '#7a86a8', icon: '↩️', name: 'Back', run: () => { sfx.select(); showMenu(); } });
     show('<div class="menu"><h1 class="title">' + t.icon + ' ' + esc(t.name) + '</h1>'
-      + '<p class="strap">How tricky? Zap one!</p>'
+      + '<p class="strap">How deep will you dive? Zap one!</p>'
       + '<div class="row four">' + acts.map((a, i) => card(i, a, 'tall')).join('') + '</div>' + helpLine() + '</div>', acts);
   }
 
@@ -272,9 +295,9 @@
 
   function startRound(topic, level) {
     setScene(topic);
-    round = { topic, level, n: 0, stars: 0, firstTime: 0, streak: 0, marks: [], recent: [], q: null };
+    round = { topic, level, n: 0, stars: 0, firstTime: 0, streak: 0, marks: [], recent: [], q: null, crew: shuffle(CREATURES) };
     show('<div class="countdown"><div class="count" id="count"></div></div>', [], 'play');
-    const steps = ['3', '2', '1', 'Zap!'];
+    const steps = ['3', '2', '1', 'Dive!'];
     steps.forEach((s, i) => later(() => {
       const el = document.getElementById('count');
       el.textContent = s;
@@ -284,7 +307,7 @@
       if (i < 3) sfx.count(); else sfx.go();
     }, 200 + i * 750));
     later(nextQuestion, 200 + steps.length * 750);
-    Sound.say('Get ready!');
+    Sound.say('Sea creatures need your help! Get ready to dive!');
   }
 
   function hud() {
@@ -292,7 +315,8 @@
     const t = r.topic === 'mix' ? { name: 'Mix it up', icon: '🌈' } : Q.TOPICS[r.topic];
     let dots = '';
     for (let i = 0; i < ROUND; i++) {
-      dots += '<span class="dot ' + (r.marks[i] || (i === r.n ? 'now' : '')) + '"></span>';
+      const saved = r.marks[i] === 'good' || r.marks[i] === 'ok';
+      dots += '<span class="dot ' + (r.marks[i] || (i === r.n ? 'now' : '')) + '" id="dot' + i + '">' + (saved ? r.crew[i] : '') + '</span>';
     }
     return '<div class="hud"><div class="hud-left">' + t.icon + ' ' + esc(t.name) + ' <small>' + Q.LEVELS[r.level].name + '</small></div>'
       + '<div class="dots">' + dots + '</div>'
@@ -409,6 +433,7 @@
     later(sfx.right, 160);
     if (won === 3) later(sfx.bonus, 480);
     document.getElementById('t' + i).classList.add('popped');
+    rescue(c, r.n);
     q.choices.forEach((_, k) => { if (k !== i && !r.gone.includes(k)) document.getElementById('t' + k).classList.add('away'); });
     reveal('⭐'.repeat(won) + (won === 3 ? '  Quick zap!' : ''), 'good');
     document.getElementById('stars').textContent = '⭐ ' + r.stars;
@@ -417,6 +442,23 @@
     Sound.say(pick(PRAISE) + ' ' + q.revealSay);
     r.n++;
     later(nextQuestion, 2100);
+  }
+
+  /* The freed creature swims from its bubble up to its place in the row at the top. */
+  function rescue(from, n) {
+    const box = stage.getBoundingClientRect();
+    const scale = box.width / W;
+    const dot = document.getElementById('dot' + n).getBoundingClientRect();
+    const to = { x: (dot.left + dot.width / 2 - box.left) / scale, y: (dot.top + dot.height / 2 - box.top) / scale };
+    const el = document.createElement('span');
+    el.className = 'rescued';
+    el.textContent = round.crew[n];
+    el.style.left = from.x + 'px';
+    el.style.top = from.y + 'px';
+    screen.appendChild(el);
+    later(() => {
+      el.style.transform = 'translate(' + (to.x - from.x) + 'px,' + (to.y - from.y) + 'px) scale(0.2)';
+    }, 700);
   }
 
   function miss(i) {
@@ -478,22 +520,24 @@
     const best = store.get(key, 0);
     const isBest = r.stars > best;
     if (isBest) store.set(key, r.stars);
-    const head = r.firstTime >= 9 ? 'Zap master!' : r.firstTime >= 6 ? 'Great zapping!' : r.firstTime >= 3 ? 'Good work!' : 'Good try!';
+    const head = r.firstTime >= 9 ? 'Mission complete!' : r.firstTime >= 6 ? 'Great rescue!' : r.firstTime >= 3 ? 'Good work, crew!' : 'Good try, crew!';
+    const saved = r.crew.filter((_, i) => r.marks[i] === 'good' || r.marks[i] === 'ok');
     const topic = r.topic, level = r.level;
     const acts = [
-      { code: Q.codeFor('again'), colour: COLOURS[3], icon: '🔁', name: 'Play again', run: () => { sfx.select(); startRound(topic, level); } },
-      { code: Q.codeFor('games'), colour: COLOURS[4], icon: '🎮', name: 'Pick a game', run: () => { sfx.select(); showMenu(); } },
+      { code: Q.codeFor('again'), colour: COLOURS[3], icon: '🔁', name: 'Dive again', run: () => { sfx.select(); startRound(topic, level); } },
+      { code: Q.codeFor('games'), colour: COLOURS[4], icon: '🧭', name: 'New mission', run: () => { sfx.select(); showMenu(); } },
     ];
     if (level < Q.LEVELS.length - 1 && r.firstTime >= 8) {
-      acts.splice(1, 0, { code: Q.codeFor('harder'), colour: COLOURS[2], icon: '🚀', name: 'Go harder', run: () => { sfx.select(); startRound(topic, level + 1); } });
+      acts.splice(1, 0, { code: Q.codeFor('harder'), colour: COLOURS[2], icon: '⚓', name: 'Dive deeper', run: () => { sfx.select(); startRound(topic, level + 1); } });
     }
     show('<div class="menu results"><h1 class="title">' + head + '</h1>'
       + '<div class="score"><span class="big-stars">⭐ ' + r.stars + '</span>'
-      + '<span class="score-lines"><b>' + r.firstTime + ' out of ' + ROUND + '</b> right first time'
+      + '<span class="score-lines"><b>' + saved.length + '</b> sea creature' + (saved.length === 1 ? '' : 's') + ' rescued · <b>' + r.firstTime
+      + '</b> first time<br><span class="saved">' + saved.join(' ') + '</span>'
       + '<br>' + (isBest ? '🏆 New best score!' : 'Best so far: ⭐ ' + best) + '</span></div>'
       + '<div class="row">' + acts.map((a, i) => card(i, a, 'tall')).join('') + '</div>' + helpLine() + '</div>', acts);
     sfx.fanfare();
-    Sound.say(head + ' You got ' + r.stars + ' stars!');
+    Sound.say(head + ' You rescued ' + saved.length + ' sea creatures and got ' + r.stars + ' stars!');
     const bursts = 3 + Math.floor(r.firstTime / 2);
     for (let i = 0; i < bursts; i++) later(() => burst(rnd(200, W - 200), rnd(150, 500), 60, 22), i * 380);
   }

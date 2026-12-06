@@ -54,8 +54,8 @@
     list.forEach((f, i) => tone({ from: f, dur: dur, at: i * step, type: type, vol: vol }));
 
   const sfx = {
-    zap() { tone({ from: 1800, to: 200, dur: 0.16, type: 'sawtooth', vol: 0.12 }); },
-    pop() { noise({ dur: 0.09, vol: 0.35 }); tone({ from: 500, to: 1400, dur: 0.1, vol: 0.25 }); },
+    zap() { tone({ from: 1500, dur: 0.35, vol: 0.16 }); tone({ from: 1500, dur: 0.3, at: 0.12, vol: 0.05 }); },  // sonar ping
+    pop() { noise({ dur: 0.07, vol: 0.3 }); tone({ from: 300, to: 1500, dur: 0.12, vol: 0.28 }); },
     right() { notes([660, 880, 1320], 'triangle', 0.09, 0.22, 0.22); },
     bonus() { notes([1320, 1760, 2090], 'sine', 0.06, 0.16, 0.12); },
     wrong() { tone({ from: 300, to: 140, dur: 0.28, type: 'square', vol: 0.1 }); tone({ from: 200, to: 90, dur: 0.3, at: 0.14, type: 'square', vol: 0.1 }); },
@@ -63,7 +63,7 @@
     tick() { tone({ from: 1000, dur: 0.05, type: 'square', vol: 0.06 }); },
     select() { tone({ from: 500, to: 1000, dur: 0.12, type: 'triangle', vol: 0.2 }); },
     count() { tone({ from: 520, dur: 0.18, type: 'triangle', vol: 0.22 }); },
-    go() { tone({ from: 1040, dur: 0.4, type: 'triangle', vol: 0.25 }); },
+    go() { tone({ from: 1040, dur: 0.4, type: 'triangle', vol: 0.25 }); notes([400, 600, 900, 1300], 'sine', 0.05, 0.12, 0.1); },
     huh() { tone({ from: 240, to: 300, dur: 0.12, type: 'sine', vol: 0.12 }); },
     fanfare() { notes([523, 659, 784, 1047, 784, 1047, 1319], 'triangle', 0.13, 0.3, 0.22); },
   };
