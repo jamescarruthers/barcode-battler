@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zap It!</title>
+  <meta name="description" content="A quickfire scanning game for ages 4 to 8: numbers, maths, letters, phonics and reading.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- A fixed 1920 x 1080 stage, scaled to fit whatever screen it is on. -->
+  <div id="stage" class="theme-menu">
+    <div id="sky" aria-hidden="true"></div>
+    <div id="screen"></div>
+    <canvas id="fx" width="1920" height="1080" aria-hidden="true"></canvas>
+    <div id="toast" role="status"></div>
+  </div>
+  <noscript>Zap It! needs JavaScript.</noscript>
+  <script src="vendor/qrcode.js"></script>
+  <script src="js/questions.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
