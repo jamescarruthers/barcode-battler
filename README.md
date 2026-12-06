@@ -27,6 +27,14 @@ on a second try. The best score for each game and level is kept in the browser.
    game also accepts scans with no suffix.
 3. Scan any game on the menu. The page goes full screen when a round starts.
 
+### Scanner check
+
+Zap **Scanner check** on the menu (or press `7`) to find the right code size for your room. Stand where
+the children will play and zap each code as it appears. Every code is smaller than the last. When one
+goes unread for 12 seconds, twice, the check ends and sets the game's codes to 1.3 times the smallest
+one read. The bubbles shrink or grow to match. The size is kept in the browser; run the check again if
+you move the TV or change the screen.
+
 The scanner must be an imager (2D) type to read codes from a screen. Laser scanners cannot. If scans are
 slow, turn the TV brightness up and stand one to two metres away.
 

@@ -28,9 +28,16 @@
     set(k, v) { try { localStorage.setItem('zapit.' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
   };
 
-  const settings = { timer: store.get('timer', 'normal'), muted: store.get('muted', false) };
+  const TILE_DEFAULT = 232, TILE_MIN = 110, TILE_MAX = 280;   // side of a bubble's QR tile, in stage pixels
+  const settings = { timer: store.get('timer', 'normal'), muted: store.get('muted', false), tile: store.get('tile', TILE_DEFAULT) };
+  function setTile(px) {
+    settings.tile = Math.max(TILE_MIN, Math.min(TILE_MAX, Math.round(Number(px) || TILE_DEFAULT)));
+    store.set('tile', settings.tile);
+    stage.style.setProperty('--tile', settings.tile + 'px');
+  }
   if (!TIMER_MODES.includes(settings.timer)) settings.timer = 'normal';
   Sound.muted = settings.muted;
+  setTile(settings.tile);
 
   const rnd = (a, b) => a + Math.random() * (b - a);
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -267,9 +274,11 @@
       name: id === 'mix' ? 'Mix it up' : Q.TOPICS[id].name,
       run: () => { sfx.select(); showLevels(id); },
     }));
+    acts.push({ code: Q.codeFor('check'), colour: '#10246e', icon: '🎯', name: 'Scanner check', run: () => { sfx.select(); showCalibrate(); } });
     show('<div class="menu"><h1 class="logo"><span>🐙</span>Zap It!<span>🐠</span></h1>'
       + '<p class="strap">Deep sea rescue! Zap a mission</p>'
-      + '<div class="grid">' + acts.map((a, i) => card(i, a)).join('') + '</div>' + helpLine() + '</div>', acts);
+      + '<div class="grid">' + acts.slice(0, 6).map((a, i) => card(i, a)).join('') + '</div>'
+      + '<div class="corner">' + card(6, acts[6], 'small') + '</div>' + helpLine() + '</div>', acts);
   }
 
   function showLevels(topic) {
@@ -346,7 +355,7 @@
     const acts = q.choices.map((c, i) => ({ code: c.code, run: zap }));
     const targets = q.choices.map((c, i) => {
       const x = W / 2 + (i - (n - 1) / 2) * gap;
-      return '<div class="target" id="t' + i + '" data-action="' + i + '" style="left:' + x + 'px;top:' + (455 + rnd(0, 40)).toFixed(0)
+      return '<div class="target" id="t' + i + '" data-action="' + i + '" style="left:' + x + 'px;top:' + (Math.max(445, 455 + (232 - settings.tile) / 2) + rnd(0, 40)).toFixed(0)
         + 'px;--c:' + colours[i] + ';--delay:' + (i * 0.09).toFixed(2) + 's;--bob:' + rnd(2.6, 3.8).toFixed(2) + 's;--sway:' + [5, 9, 14][r.level] + 'px">'
         + '<div class="bob"><div class="balloon"><span class="label' + (c.emoji ? ' emoji' : '') + '" style="font-size:' + labelSize(c) + 'px">' + esc(c.label) + '</span>'
         + '<span class="tile">' + qr(c.code) + '</span><span class="key">' + (i + 1) + '</span></div><div class="string"></div></div></div>';
@@ -401,7 +410,7 @@
 
   const centreOf = (i) => {
     const el = document.getElementById('t' + i);
-    return { x: parseFloat(el.style.left), y: parseFloat(el.style.top) + 250 };
+    return { x: parseFloat(el.style.left), y: parseFloat(el.style.top) + (settings.tile + 268) / 2 };
   };
 
   function zap(i) {
@@ -540,6 +549,91 @@
     Sound.say(head + ' You rescued ' + saved.length + ' sea creatures and got ' + r.stars + ' stars!');
     const bursts = 3 + Math.floor(r.firstTime / 2);
     for (let i = 0; i < bursts; i++) later(() => burst(rnd(200, W - 200), rnd(150, 500), 60, 22), i * 380);
+  }
+
+  // ---------- scanner check ----------
+  // Finds the smallest code the scanner reads from where the players stand. Each step shows one
+  // code, smaller than the last, and ends when a code goes unread twice.
+  const CAL_START = 300, CAL_SHRINK = 0.85, CAL_FLOOR = 50, CAL_SECONDS = 12, CAL_MARGIN = 1.3;
+  const CAL_SPOTS = [W / 2, 420, 1500, W / 2, 1500, 420];
+  let cal = null;
+
+  function showCalibrate() {
+    setScene('menu');
+    goFullscreen();
+    cal = { size: CAL_START, step: 0, smallest: 0, fails: 0, serial: 0 };
+    calStep(true);
+  }
+
+  function calStep(first) {
+    const c = cal;
+    // A fresh code every time, so a scanner that ignores repeats cannot hold things up.
+    const code = Q.codeFor('cal' + String.fromCharCode(65 + (c.serial++ % 26)) + c.step);
+    const size = Math.round(c.size);
+    const x = first ? W / 2 : CAL_SPOTS[c.serial % CAL_SPOTS.length];
+    const note = first ? 'Stand where you will play. Then zap the code to start.'
+      : c.fails ? 'Missed that one. Try once more!' : 'Zap it! The codes get smaller each time.';
+    show('<div class="menu"><h1 class="title">🎯 Scanner check</h1><p class="cal-note">' + note + '</p>'
+      + '<p class="cal-step">' + (first ? 'Press Esc to leave' : 'Code ' + (c.step + 1) + ' · ' + size + ' px') + '</p>'
+      + '<div class="clock' + (first ? ' off' : '') + '"><div class="clock-bar" id="clock"></div></div>'
+      + '<button class="cal-code tile" data-action="0" style="left:' + x + 'px;width:' + size + 'px;height:' + size
+      + 'px;padding:' + (size * 10 / 232).toFixed(1) + 'px">' + qr(code) + '</button>' + helpLine() + '</div>',
+      [{ code, run: calHit }]);
+    if (first) return;
+    const started = performance.now();
+    const frame = (now) => {
+      const left = Math.max(0, 1 - (now - started) / (CAL_SECONDS * 1000));
+      const bar = document.getElementById('clock');
+      if (!bar || cal !== c) return;
+      bar.style.transform = 'scaleX(' + left + ')';
+      if (left <= 0) return calMiss();
+      clockFrame = requestAnimationFrame(frame);
+    };
+    clockFrame = requestAnimationFrame(frame);
+  }
+
+  function calHit() {
+    const c = cal;
+    sfx.zap();
+    later(sfx.right, 120);
+    burst(W / 2, 330, 26, 12);   // well above the next code, so nothing drifts across it
+    c.smallest = Math.round(c.size);
+    c.fails = 0;
+    c.step++;
+    c.size *= CAL_SHRINK;
+    if (c.size < CAL_FLOOR) return calDone();
+    calStep(false);
+  }
+
+  function calMiss() {
+    cal.fails++;
+    sfx.miss();
+    if (cal.fails >= 2) return calDone();
+    calStep(false);
+  }
+
+  function calDone() {
+    const smallest = cal.smallest;
+    cal = null;
+    const old = settings.tile;
+    // Play with codes a bit bigger than the smallest one read: bubbles move and children aim less steadily.
+    const want = Math.round(smallest * CAL_MARGIN);
+    setTile(want);
+    const tooFar = want > TILE_MAX;
+    const acts = [
+      { code: Q.codeFor('keep'), colour: COLOURS[3], icon: '👍', name: 'Use this size', run: () => { sfx.select(); showMenu(); } },
+      { code: Q.codeFor('retry'), colour: COLOURS[4], icon: '🎯', name: 'Check again', run: () => { sfx.select(); showCalibrate(); } },
+      { code: Q.codeFor('standard'), colour: '#7a86a8', icon: '↩️', name: 'Standard size', run: () => { sfx.select(); setTile(TILE_DEFAULT); showMenu(); } },
+    ];
+    show('<div class="menu results"><h1 class="title">' + (tooFar ? 'Too far away!' : 'All set!') + '</h1>'
+      + '<div class="cal-result"><div class="balloon" style="--c:' + COLOURS[4] + '"><span class="label" style="font-size:128px">7</span>'
+      + '<span class="tile">' + qr(Q.codeFor('7')) + '</span></div>'
+      + '<span class="score-lines">Smallest code read: <b>' + smallest + ' px</b><br>Game codes are now <b>' + settings.tile + ' px</b>'
+      + (old !== settings.tile ? ' (they were ' + old + ' px)' : '') + '<br>'
+      + (tooFar ? 'That is the biggest they go. Stand closer or turn the TV brightness up, then check again.'
+        : 'The bubble on the left shows the new size.') + '</span></div>'
+      + '<div class="row">' + acts.map((a, i) => card(i, a)).join('') + '</div>' + helpLine() + '</div>', acts);
+    sfx.fanfare();
   }
 
   // Lets the page be checked without a scanner: window.zapit.scan('BB7').
