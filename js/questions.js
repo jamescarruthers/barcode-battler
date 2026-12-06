@@ -25,7 +25,7 @@
 
   const toChoice = (c) => {
     if (c && typeof c === 'object') {
-      return { label: String(c.label), code: codeFor(c.code != null ? c.code : c.label), emoji: !!c.emoji };
+      return { label: String(c.label), code: codeFor(c.code != null ? c.code : c.label), emoji: !!c.emoji, word: c.word };
     }
     return { label: String(c), code: codeFor(c), emoji: false };
   };
@@ -92,7 +92,7 @@
     shell: '🐚', tooth: '🦷', three: '3️⃣', toy: '🧸', boy: '👦', girl: '👧',
   };
   const pic = (w) => PICS[w];
-  const picChoice = (w) => ({ label: PICS[w], code: w, emoji: true });
+  const picChoice = (w) => ({ label: PICS[w], code: w, emoji: true, word: w });
 
   const CVC = ['cat', 'dog', 'sun', 'hat', 'pig', 'bus', 'bed', 'cup', 'fox', 'hen', 'bat', 'bug', 'pen', 'van',
     'map', 'web', 'nut', 'leg', 'bin', 'rat', 'box'];
@@ -372,6 +372,27 @@
     return [...shuffle(LOOKALIKES[ans] || []).slice(0, 1), ...shuffle(pool)]
       .filter((l) => l !== ans && !banned.includes(l));
   };
+  // Words grouped by first sound, for "which one starts the same?". c and k share a sound; words that
+  // open with tr or dr are left out because the first sound is hard to hear.
+  const SOUND_GROUPS = (() => {
+    const groups = {};
+    for (const w of INITIALS) {
+      if (/^(tr|dr)/.test(w)) continue;
+      const key = w[0] === 'k' ? 'c' : w[0];
+      (groups[key] = groups[key] || []).push(w);
+    }
+    return Object.keys(groups).filter((k) => groups[k].length > 1).map((k) => groups[k]);
+  })();
+  /* No letters on screen: the child listens for the first sound. The game reads the options aloud. */
+  function qStartsLike(n) {
+    const groups = sample(SOUND_GROUPS, n);
+    const [word, mate] = sample(groups[0], 2);
+    return make({
+      text: 'Which one starts the same?', say: 'Which one starts like ' + word + '?', listOptions: true,
+      visual: pic(word), size: 'xl', reveal: pic(word) + ' ' + word + '   ' + pic(mate) + ' ' + mate,
+      revealSay: word + ' and ' + mate + ' start with the same sound',
+    }, picChoice(mate), groups.slice(1).map((g) => picChoice(pick(g))), n);
+  }
   function qFindLetter(pool, n) {
     const ans = pick(pool);
     return make({
@@ -516,7 +537,7 @@
   // Each entry is [weight, generator]. Level index: 0 = ages 4-5, 1 = ages 5-6, 2 = ages 7-8.
   const TOPICS = {
     numbers: {
-      name: 'Numbers', icon: '🔢',
+      name: 'Numbers', icon: '🔢', notes: ['count to 10', 'numbers to 20', 'numbers to 100'],
       levels: [
         [[3, () => qCount(1, 6, 3)], [2, () => qFindNumber(0, 10, 3)], [1, () => qCount(5, 10, 3)]],
         [[2, () => qCount(6, 15, 3)], [2, () => qOneMoreLess(0, 20, 3, 1)], [2, () => qNumberWord(0, 12, 3)],
@@ -527,7 +548,7 @@
       ],
     },
     maths: {
-      name: 'Maths', icon: '➕',
+      name: 'Maths', icon: '➕', notes: ['adding with pictures', 'add and take away to 10', 'facts to 20, times tables'],
       levels: [
         [[3, () => qAddPictures(5, 3)], [1, () => qAddPictures(8, 3)], [1, () => qAdd(5, 3, 1)]],
         [[3, () => qAdd(10, 3, 1)], [2, () => qSub(10, 3)], [2, () => qDouble(5, 3)], [2, () => qBond(10, 3)],
@@ -538,9 +559,9 @@
       ],
     },
     letters: {
-      name: 'Letters', icon: '🔤',
+      name: 'Letters', icon: '🔤', notes: ['first sounds', 'capitals and small letters', 'alphabet order, last sounds'],
       levels: [
-        [[3, () => qFindLetter(EARLY_LETTERS, 3)], [2, () => qInitial(3, true)]],
+        [[3, () => qStartsLike(3)], [2, () => qInitial(3, true)]],
         [[2, () => qCaseMatch(3)], [3, () => qInitial(3, false)], [1, () => qFindLetter(LETTERS, 3)],
           [2, () => qSpokenLetter(3)]],
         [[2, () => qAlphabet(4)], [2, () => qFinal(4)], [2, () => qCaseMatch(4)], [1, () => qSpokenLetter(4)],
@@ -548,21 +569,21 @@
       ],
     },
     phonics: {
-      name: 'Phonics', icon: '🗣️',
+      name: 'Phonics', icon: '🗣️', notes: ['sounds in short words', 'sh ch th, ai ee igh ow', 'harder sounds and rhymes'],
       levels: [
         [[3, () => qMissingLetter(3)], [1, () => qInitial(3, true)]],
-        [[3, () => qGrapheme('consonant', 3)], [2, () => qGrapheme('vowel1', 3)], [2, () => qRhyme(3, RHYMES)],
-          [1, () => qMissingLetter(3)]],
+        [[3, () => qGrapheme('consonant', 3)], [3, () => qGrapheme('vowel1', 3)], [2, () => qGrapheme('vowel2', 3)],
+          [1, () => qRhyme(3, RHYMES)], [1, () => qMissingLetter(3)]],
         [[3, () => qGrapheme('vowel2', 4)], [2, () => qGrapheme('vowel1', 4)], [1, () => qGrapheme('consonant', 4)],
           [3, () => qRhyme(4, HARD_RHYMES)]],
       ],
     },
     reading: {
-      name: 'Reading', icon: '📖',
+      name: 'Reading', icon: '📖', notes: ['short words', 'longer and tricky words', 'sentences'],
       levels: [
         [[3, () => qPictureToWord(CVC, 3)], [1, () => qWordToPicture(CVC, 3)]],
         [[2, () => qWordToPicture(CVC.concat(WORDS_4), 3)], [3, () => qPictureToWord(WORDS_4, 3)],
-          [2, () => qTricky(TRICKY_1, 3)], [1, () => qPictureToWord(WORDS_LONG, 3)]],
+          [2, () => qTricky(TRICKY_1, 3)], [1, () => qTricky(TRICKY_2, 3)], [1, () => qPictureToWord(WORDS_LONG, 3)]],
         [[3, () => qSentence(4)], [3, () => qWhichOne(4)], [2, () => qTricky(TRICKY_2, 4)],
           [1, () => qPictureToWord(WORDS_LONG, 4)], [1, () => qWordToPicture(WORDS_LONG, 4)]],
       ],
@@ -570,9 +591,10 @@
   };
   const TOPIC_IDS = Object.keys(TOPICS);
   const LEVELS = [
-    { name: 'Cadet', ages: 'ages 4–5', icon: '🐠', seconds: 24 },
-    { name: 'Explorer', ages: 'ages 5–6', icon: '🐬', seconds: 18 },
-    { name: 'Captain', ages: 'ages 7–8', icon: '⚓', seconds: 14 },
+    // Ages are a rough guide. Against the England curriculum these are Reception, Year 1 and Year 2.
+    { name: 'Cadet', ages: 'about age 4–5', icon: '🐠', seconds: 24 },
+    { name: 'Explorer', ages: 'about age 5–6', icon: '🐬', seconds: 18 },
+    { name: 'Captain', ages: 'about age 6–8', icon: '⚓', seconds: 14 },
   ];
 
   const weighted = (entries) => {
