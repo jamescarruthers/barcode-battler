@@ -42,9 +42,22 @@ keyboard layout will still work.
 | M | sound and voice on or off |
 | T | timer: normal, fast or off |
 | R | say the question again |
+| V | change the voice |
 | Esc | back to the menu |
 
-The mouse works too. The voice uses the browser's built-in speech, so it differs between computers.
+The mouse works too.
+
+### The voice
+
+The voice is the browser's built-in speech, so its quality depends on the browser and computer. The game
+picks the best British English voice it can find. Press `V` to hear the next one; your choice is kept.
+
+- **Edge on Windows** has the best voices: the online "Natural" ones, such as Sonia, Libby and Maisie.
+  They need an internet connection.
+- **Chrome** has "Google UK English Female", which is good.
+- **Safari and macOS** sound best once you download an enhanced or premium voice in System Settings,
+  under Accessibility, Spoken Content.
+
 Without a voice the game skips the listening questions.
 
 ## Working on it

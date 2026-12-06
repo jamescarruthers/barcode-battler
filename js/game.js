@@ -204,6 +204,11 @@
       refreshHelp();
     }
     if (text === 'R' && round && round.q) Sound.say(round.q.say);
+    if (text === 'V') {
+      const name = Sound.nextVoice();
+      toast(name ? '🗣️ ' + name.replace(/^Microsoft |^Google | - English.*$/g, '') : '🗣️ This browser has no voices');
+      if (name) Sound.say('Hello! Shall we rescue some sea creatures?');
+    }
   }
 
   window.addEventListener('keydown', (e) => {
@@ -242,7 +247,7 @@
   }
   const helpLine = () => '<p class="help">Grown-ups: point the scanner at a code and pull the trigger. Keys: '
     + '<b>1–9</b> choose · <b>F</b> full screen · <b>M</b> sound ' + (settings.muted ? 'off' : 'on')
-    + ' · <b>T</b> timer ' + settings.timer + ' · <b>R</b> say again · <b>Esc</b> menu</p>';
+    + ' · <b>T</b> timer ' + settings.timer + ' · <b>R</b> say again · <b>V</b> voice · <b>Esc</b> menu</p>';
   function refreshHelp() {
     const el = screen.querySelector('.help');
     if (el) el.outerHTML = helpLine();
