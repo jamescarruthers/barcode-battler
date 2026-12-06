@@ -41,11 +41,6 @@ body { font-family: var(--reading), var(--emoji); color: var(--ink); }
 #stage.theme-phonics { background: linear-gradient(#2a8fd6, #1b4fa8 55%, #1a2a78); --sand: #b9b6c9; }
 #stage.theme-reading { background: linear-gradient(#27358f, #1a1a5e 55%, #100b3a); --sand: #8c88b8; }
 #stage.theme-mix     { background: linear-gradient(#52e6d9, #1c9be0 40%, #2a4fb8 75%, #23246e); }
-#stage.shake { animation: shake 0.35s; }
-@keyframes shake {
-  20% { margin-left: -14px; } 40% { margin-left: 12px; } 60% { margin-left: -8px; } 80% { margin-left: 5px; }
-}
-
 #sky, #screen, #fx { position: absolute; inset: 0; }
 #fx { pointer-events: none; }
 #sky { pointer-events: none; overflow: hidden; }
@@ -76,6 +71,13 @@ body { font-family: var(--reading), var(--emoji); color: var(--ink); }
   position: absolute; bottom: 44px; font-family: var(--emoji); transform-origin: 50% 100%;
   animation: weed 4s ease-in-out infinite alternate;
 }
+/* While a question is open the scenery holds still and the loose bubbles go, so that the only things
+   moving or bubble-shaped are the answers. Moving decoration pulls young children's eyes off the task. */
+#stage.asking #sky .drift, #stage.asking #sky .drift i, #stage.asking #sky .weed, #stage.asking #sky .rays,
+#stage.asking #sky .bubble { animation-play-state: paused; }
+#sky .bubble, #sky .drift { transition: opacity 0.5s; }
+#stage.asking #sky .bubble { opacity: 0; }
+#stage.asking #sky .drift { opacity: 0.3; }
 @keyframes weed { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
 
 /* ---------- QR tile: plain white with room to spare, so the scanner locks on fast ---------- */
@@ -112,11 +114,14 @@ body { font-family: var(--reading), var(--emoji); color: var(--ink); }
 .card-icon { font-size: 104px; line-height: 1.1; }
 .card-name { font-size: 50px; font-weight: 700; line-height: 1.1; text-shadow: 0 4px 0 rgba(27, 31, 75, 0.3); }
 .card-sub { font-size: 30px; font-weight: 600; margin-top: 8px; opacity: 0.95; }
+.card-sub2 { font-size: 24px; font-weight: 600; margin-top: 4px; opacity: 0.9; }
 .card .tile { width: 232px; height: 232px; flex: none; }
 .card.tall { flex-direction: column; width: 480px; height: 560px; padding: 30px 28px 34px; }
 .card.tall .tile { width: 270px; height: 270px; }
 .row.four { gap: 40px; }
-.row.four .card.tall { width: 420px; }
+.row.four .card.tall { width: 420px; height: 580px; padding-top: 22px; }
+.row.four .card.tall .tile { width: 236px; height: 236px; }
+.row.four .card-icon { font-size: 88px; }
 .corner { position: absolute; right: 44px; top: 36px; }
 .card.small { width: 330px; height: 170px; border-radius: 30px; padding: 14px 18px; gap: 10px; }
 .card.small .tile { width: 142px; height: 142px; padding: 8px; }
@@ -240,6 +245,7 @@ body { font-family: var(--reading), var(--emoji); color: var(--ink); }
 .balloon .tile { width: var(--tile); height: var(--tile); }
 .balloon .key { right: 50%; margin-right: -17px; bottom: 16px; }
 
+.target.still .bob { animation: none; }
 .target.popped .balloon { animation: pop 0.38s ease-out forwards; }
 .target.popped .string { opacity: 0; }
 @keyframes pop { 40% { transform: scale(1.3); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
@@ -255,5 +261,5 @@ body { font-family: var(--reading), var(--emoji); color: var(--ink); }
 #toast.show { transform: translate(-50%, 0); }
 
 @media (prefers-reduced-motion: reduce) {
-  .logo, .bob, .drift, .drift i, .bubble, .weed, .rays, #stage.shake { animation: none; }
+  .logo, .bob, .drift, .drift i, .bubble, .weed, .rays { animation: none; }
 }

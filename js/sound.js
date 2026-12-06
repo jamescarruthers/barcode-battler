@@ -58,7 +58,7 @@
     pop() { noise({ dur: 0.07, vol: 0.3 }); tone({ from: 300, to: 1500, dur: 0.12, vol: 0.28 }); },
     right() { notes([660, 880, 1320], 'triangle', 0.09, 0.22, 0.22); },
     bonus() { notes([1320, 1760, 2090], 'sine', 0.06, 0.16, 0.12); },
-    wrong() { tone({ from: 300, to: 140, dur: 0.28, type: 'square', vol: 0.1 }); tone({ from: 200, to: 90, dur: 0.3, at: 0.14, type: 'square', vol: 0.1 }); },
+    wrong() { tone({ from: 420, to: 300, dur: 0.22, vol: 0.14 }); },   // a plain 'not that one', not a telling-off
     miss() { notes([440, 330, 262], 'triangle', 0.16, 0.3, 0.16); },
     tick() { tone({ from: 1000, dur: 0.05, type: 'square', vol: 0.06 }); },
     select() { tone({ from: 500, to: 1000, dur: 0.12, type: 'triangle', vol: 0.2 }); },
@@ -109,15 +109,17 @@
   }
 
   let sayTimer = null;
-  function say(text) {
+  /* Speak a line. `done` is called when it has been said, or at once if nothing can be said. */
+  function say(text, done) {
     const synth = root.speechSynthesis;
-    if (!synth || muted || !voice) return;
+    if (!synth || muted || !voice) { if (done) done(false); return; }
     clearTimeout(sayTimer);
     const u = new SpeechSynthesisUtterance(text);
     u.voice = voice;
     u.lang = voice.lang;
     u.rate = 0.92;
     u.pitch = 1;                    // shifting the pitch makes the good voices sound worse
+    if (done) u.onend = () => done(true);
     // Some browsers drop a line spoken straight after a cancel, so leave a short gap.
     if (synth.speaking || synth.pending) {
       synth.cancel();
