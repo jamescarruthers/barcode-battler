@@ -117,7 +117,7 @@
     const u = new SpeechSynthesisUtterance(text);
     u.voice = voice;
     u.lang = voice.lang;
-    u.rate = 0.92;
+    u.rate = 0.85;
     u.pitch = 1;                    // shifting the pitch makes the good voices sound worse
     if (done) u.onend = () => done(true);
     // Some browsers drop a line spoken straight after a cancel, so leave a short gap.
