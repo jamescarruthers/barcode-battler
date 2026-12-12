@@ -10,8 +10,9 @@
   const W = 1920, H = 1080;
   const ROUND = 10;                 // questions in a round
   const SETTLE_MS = 700;            // scans are ignored while new targets fly in
-  const READ_MS = 1800;             // with no voice: time to take in the question before the clock starts
-  const AFTER_SPEECH_MS = 500;      // with a voice: the clock starts this long after the question is spoken
+  const READ_MS = 3000;             // with no voice: time to take in the question before the answers come up
+  const GAP_MS = 1200;              // with a voice: the pause between the spoken question and the answers
+  const AFTER_SPEECH_MS = 800;      // the clock starts this long after the answers are up, or have been named
   const SPEECH_LIMIT_MS = 9000;     // if the browser never says the speech ended, start the clock anyway
   const MAX_ASKS = 3;               // a missed question comes back at most this many times in a round
   const SCAN_GAP_MS = 120;          // a pause this long ends a scan that has no Enter key
@@ -404,16 +405,28 @@
       + '<div class="prompt"><div class="prompt-text">' + esc(q.text) + '</div>'
       + '<div class="prompt-visual size-' + q.size + '" id="visual">' + esc(q.visual) + '</div></div>'
       + '<div class="clock"><div class="clock-bar" id="clock"></div></div>'
-      + '<div class="targets">' + targets + '</div>', acts, 'play');
+      + '<div class="targets waiting" id="targets">' + targets + '</div>', acts, 'play');
     fitVisual();
     stage.classList.add('asking');             // the scenery holds still while there is a question to answer
 
-    // The clock waits for the voice to finish, so a slow voice never eats into thinking time.
-    const begin = () => { if (round === r && r.q === q && !r.clockOn && !r.answered) startClock(); };
-    Sound.say((again ? 'Let’s try this one again. ' : '') + spoken(q), (said) => later(begin, said ? AFTER_SPEECH_MS : READ_MS));
-    later(begin, SPEECH_LIMIT_MS);
-
-    later(() => { r.open = true; }, SETTLE_MS);
+    // The question comes first, alone. After a pause the answers float up, and only then does the clock
+    // start, so neither a slow voice nor a slow reader loses thinking time.
+    const live = () => round === r && r.q === q;
+    const begin = () => { if (live() && !r.clockOn && !r.answered) startClock(); };
+    const release = () => {
+      if (!live() || r.shown) return;
+      r.shown = true;
+      const box = document.getElementById('targets');
+      if (box) box.classList.remove('waiting');
+      later(() => { if (live() && !r.answered) r.open = true; }, SETTLE_MS);
+      if (q.listOptions && Sound.hasVoice()) {
+        Sound.say(options(q), () => later(begin, AFTER_SPEECH_MS));
+        later(begin, SPEECH_LIMIT_MS);
+      } else later(begin, SETTLE_MS + AFTER_SPEECH_MS);
+    };
+    r.shown = false;
+    Sound.say((again ? 'Let’s try this one again. ' : '') + q.say, (said) => later(release, said ? GAP_MS : READ_MS));
+    later(release, SPEECH_LIMIT_MS);
     if (q.needsVoice) {
       const repeat = () => { if (r.open) Sound.say(spoken(q)); later(repeat, 9000); };
       later(repeat, 12000);
@@ -422,9 +435,12 @@
 
   /* What to say for a question. Picture options are named aloud, left to right, as emoji can be unclear. */
   function spoken(q) {
-    if (!q.listOptions) return q.say;
+    return q.listOptions ? q.say + ' ' + options(q) : q.say;
+  }
+
+  function options(q) {
     const words = q.choices.map((c) => c.word);
-    return q.say + ' ' + words.slice(0, -1).join(', ') + ', or ' + words[words.length - 1] + '?';
+    return words.slice(0, -1).join(', ') + ', or ' + words[words.length - 1] + '?';
   }
 
   /* Bring a question back later in the round, with two or three others in between. */
@@ -512,7 +528,7 @@
     Sound.say(pick(firstTry ? PRAISE : PRAISE_RETRY) + ' ' + q.revealSay);
     r.n++;
     if (!firstTry) askAgain(q);
-    later(nextQuestion, firstTry ? 2100 : 2600);
+    later(nextQuestion, firstTry ? 2800 : 3300);
   }
 
   /* The freed creature swims from its bubble up to its place in the row at the top. */
@@ -577,7 +593,7 @@
     Sound.say('It was ' + q.revealSay);
     r.n++;
     askAgain(q);
-    later(nextQuestion, 3200);
+    later(nextQuestion, 4000);
   }
 
   function reveal(note, cls) {

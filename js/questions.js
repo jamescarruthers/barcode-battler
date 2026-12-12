@@ -592,9 +592,9 @@
   const TOPIC_IDS = Object.keys(TOPICS);
   const LEVELS = [
     // Ages are a rough guide. Against the England curriculum these are Reception, Year 1 and Year 2.
-    { name: 'Cadet', ages: 'about age 4–5', icon: '🐠', seconds: 24 },
-    { name: 'Explorer', ages: 'about age 5–6', icon: '🐬', seconds: 18 },
-    { name: 'Captain', ages: 'about age 6–8', icon: '⚓', seconds: 14 },
+    { name: 'Cadet', ages: 'about age 4–5', icon: '🐠', seconds: 30 },
+    { name: 'Explorer', ages: 'about age 5–6', icon: '🐬', seconds: 24 },
+    { name: 'Captain', ages: 'about age 6–8', icon: '⚓', seconds: 18 },
   ];
 
   const weighted = (entries) => {

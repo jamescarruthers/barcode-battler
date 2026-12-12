@@ -28,7 +28,9 @@ These choices follow a review of the research, in `reports/` on the research bra
   later, with the answers in new places. Recalling it again is what makes it stick.
 - **No reward for speed.** A bonus for fast answers paid children to guess. Running out of time costs
   the same as one wrong guess: a wrong bubble sinks as a clue and the clock starts again.
-- **The clock waits for the voice**, and is off at the Cadet level unless you turn it on.
+- **The question comes first.** It is shown and spoken alone; the answers float up after a pause.
+- **The clock waits for the answers**, and is off at the Cadet level unless you turn it on. It runs for
+  30, 24 or 18 seconds by level.
 - **The screen holds still during a question.** Fish stop and loose bubbles fade, so the only bubbles
   on screen are answers. The celebration comes after.
 - **Bubble wobble is a setting, not part of the level**, so a harder level tests knowledge and not aim.
